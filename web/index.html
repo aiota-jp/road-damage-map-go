@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>道路損傷マップ（Go言語版）</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <h1>道路損傷マップ（Go言語版）</h1>
+        <nav aria-label="画面の切り替え">
+          <button type="button" data-view="analyze">解析する</button>
+          <button type="button" data-view="records">記録を見る <span id="count"></span></button>
+        </nav>
+      </div>
+      <p>学習・デモ用です。道路の安全性は判定できません。<span id="model"></span></p>
+    </header>
+
+    <p id="message" role="status"></p>
+
+    <main id="analyze">
+      <section class="step" aria-labelledby="h1">
+        <h2 id="h1"><span class="no" id="no-photo">1</span>写真を選ぶ</h2>
+        <div class="choices" role="group" aria-label="写真の置き場">
+          <button type="button" data-source="samples">見本の写真</button>
+          <button type="button" data-source="photos">自分の写真</button>
+        </div>
+        <div id="own-tools">
+          <label class="file">写真を追加
+            <input type="file" id="add" accept="image/jpeg,image/png" multiple />
+          </label>
+          <button type="button" class="plain" id="reload">フォルダーを読み直す</button>
+          <p class="hint">追加した写真は、PCの <code>04_サンプルソース\photos</code> に保存されます。このフォルダーに直接入れた写真も、読み直すと出ます（JPEG・PNG、1枚10MBまで）。</p>
+        </div>
+        <ul id="gallery"></ul>
+        <p class="hint" id="skipped"></p>
+        <div id="chosen" hidden>
+          <img id="chosen-image" alt="" />
+          <div>
+            <p id="chosen-name"></p>
+            <button type="button" class="danger" id="delete-photo">この写真を削除</button>
+          </div>
+        </div>
+        <p class="error" id="photo-error" aria-live="polite"></p>
+      </section>
+
+      <section class="step" aria-labelledby="h2">
+        <h2 id="h2"><span class="no" id="no-place">2</span>場所を決める</h2>
+        <div class="choices" role="group" aria-label="場所の決め方">
+          <button type="button" data-mode="map">地図で選ぶ</button>
+          <button type="button" data-mode="number">緯度・経度を入力</button>
+          <button type="button" data-mode="none">場所なし</button>
+        </div>
+        <p class="notice" id="from-photo" hidden>写真に記録されていた撮影場所を入れました。合っているか確認してください。</p>
+        <div id="numbers" class="pair">
+          <label>緯度<input id="latitude" inputmode="decimal" autocomplete="off" placeholder="35.6812" aria-describedby="place-error" /></label>
+          <label>経度<input id="longitude" inputmode="decimal" autocomplete="off" placeholder="139.7671" aria-describedby="place-error" /></label>
+        </div>
+        <div id="place-map" class="map"></div>
+        <p class="hint" id="place-hint"></p>
+        <p class="error" id="place-error" aria-live="polite"></p>
+      </section>
+
+      <section class="step" aria-labelledby="h3">
+        <h2 id="h3"><span class="no" id="no-run">3</span>解析する</h2>
+        <button type="button" class="main" id="run"></button>
+        <div id="after" hidden>
+          <p class="notice" id="done"></p>
+          <div class="buttons">
+            <button type="button" id="next">次の写真を解析する</button>
+            <button type="button" class="plain" id="see-records">記録を見る</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main id="records" hidden>
+      <section aria-labelledby="h-map">
+        <h2 id="h-map">地図</h2>
+        <div id="record-map" class="map tall"></div>
+        <ul class="legend">
+          <li><i class="dot detected"></i>検出あり</li>
+          <li><i class="dot uncertain"></i>要確認</li>
+          <li><i class="dot not_found"></i>候補なし</li>
+        </ul>
+        <p class="hint">印を押すと、写真と結果が出ます。場所なしの記録は、履歴から選びます。</p>
+      </section>
+      <section aria-labelledby="h-history">
+        <h2 id="h-history">履歴</h2>
+        <ul id="history"></ul>
+      </section>
+    </main>
+
+    <section id="detail" aria-labelledby="h-detail" tabindex="-1" hidden>
+      <h2 id="h-detail">結果</h2>
+      <div class="result">
+        <div>
+          <canvas id="picture" role="img" hidden></canvas>
+          <p class="hint" id="no-picture"></p>
+        </div>
+        <div>
+          <p id="verdict"></p>
+          <ul id="detections"></ul>
+          <p class="hint" id="place"></p>
+          <div class="buttons">
+            <button type="button" data-review="correct">結果は正しい</button>
+            <button type="button" data-review="wrong">結果は誤り</button>
+            <button type="button" class="danger" id="delete-record">この記録を削除</button>
+          </div>
+          <form id="ask">
+            <label>結果について質問する
+              <input name="question" maxlength="500" required autocomplete="off" placeholder="次に何を確認すればいい？" />
+            </label>
+            <button>質問する</button>
+          </form>
+          <div id="answers" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

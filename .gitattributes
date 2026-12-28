@@ -1,0 +1,6 @@
+# 改行をそろえる。Windowsで取得しても、Linuxのコンテナで動くようにする
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jpg binary
+*.pt binary
+*.onnx binary

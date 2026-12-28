@@ -1,0 +1,17 @@
+{
+  "name": "douro-sonsho-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@types/leaflet": "1.9.23",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

@@ -1,0 +1,11 @@
+.env
+data/*
+!data/.gitkeep
+photos/*
+!photos/.gitkeep
+reports/*
+!reports/.gitkeep
+node_modules/
+dist/
+__pycache__/
+colab/*.zip

@@ -1,0 +1,75 @@
+name: douro-go
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: douro-go-db
+    environment:
+      POSTGRES_DB: douro
+      POSTGRES_USER: douro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.envを作成してください}
+      TZ: Asia/Tokyo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # 初期化中の一時サーバーを「準備完了」と誤認しないようTCPで確認する
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "douro", "-d", "douro"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    platform: linux/amd64
+    image: douro-go-api:latest
+    container_name: douro-go-api
+    environment:
+      PGHOST: db
+      PGDATABASE: douro
+      PGUSER: douro
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      MODEL_PATH: /models/${MODEL_FILE:-demo.onnx}
+      TZ: Asia/Tokyo
+    volumes:
+      - ./models:/models:ro
+      - ./samples:/samples:ro
+      - ./photos:/photos
+      - ./reports:/reports
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "server", "-health"]
+      interval: 5s
+      timeout: 6s
+      retries: 20
+      start_period: 10s
+
+  web:
+    build: ./web
+    image: douro-go-web:latest
+    container_name: douro-go-web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8089}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # 単体テスト。「docker compose run --rm --build test」のときだけ動く
+  test:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: test
+    platform: linux/amd64
+    image: douro-go-test:latest
+    profiles: ["test"]
+    volumes:
+      - ./models:/models:ro
+      - ./samples:/samples:ro
+
+volumes:
+  db-data:
